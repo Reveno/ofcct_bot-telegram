@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Адмін-панель ОККТ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="icon" href="/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-app="admin">
+  <header class="top">
+    <img class="crest" src="/logo.jpg" alt="Герб коледжу" width="44" height="44">
+    <div class="titles">
+      <small>Одеський коледж комп’ютерних технологій</small>
+      <b class="title">Адмін-панель</b>
+    </div>
+  </header>
+  <main id="view" aria-live="polite"></main>
+  <div id="toast" role="status" hidden></div>
+  <nav id="tabs" aria-label="Розділи"></nav>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

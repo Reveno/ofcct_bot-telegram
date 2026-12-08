@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="uk" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Погода на картці: усі варіанти</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { padding: 16px; } h1 { font-size: 18px; margin: 0 0 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 16px; }
+  .theme { margin: 8px 0; } .theme button { margin-right: 8px; }
+</style>
+</head>
+<body>
+<h1>Картка «зараз» під різну погоду</h1>
+<div class="theme"><button class="btn" onclick="document.documentElement.dataset.theme='dark'">Темна тема</button><button class="btn" onclick="document.documentElement.dataset.theme='light'">Світла тема</button></div>
+<div class="grid" id="grid"></div>
+<script type="module">
+import { sky, weatherIcon } from '/sky.js';
+const cases = [
+  ['rain', true, '+6°', 'дощ', 'Опади скоро мають закінчитись'],
+  ['storm', true, '+14°', 'гроза', 'Сильний вітер, 13 м/с'],
+  ['snow', true, '−2°', 'сніг', ''],
+  ['cloudy', true, '+3°', 'хмарно', 'Близько 15:00 дощ (70%), парасолька знадобиться'],
+  ['partly', true, '+9°', 'мінлива хмарність', ''],
+  ['fog', true, '+1°', 'туман', ''],
+  ['clear', true, '+18°', 'ясно', ''],
+  ['clear', false, '+4°', 'ясно', ''],
+];
+const el = (t, c, txt) => { const n = document.createElement(t); if (c) n.className = c; if (txt) n.textContent = txt; return n; };
+for (const [kind, day, temp, label, hint] of cases) {
+  const w = { kind, day };
+  const card = el('section', `now running wx-${kind}${day ? '' : ' night'}`);
+  const when = el('p', 'when', 'Вівторок, 8 грудня');
+  const wx = el('span', 'wx'); wx.append(weatherIcon(w), el('b', '', temp), el('span', '', label)); when.append(wx);
+  const bar = el('div', 'bar'); bar.style.setProperty('--p', '.55'); bar.append(el('i'));
+  const focus = el('div', 'focus'); focus.append(el('b', '', 'Вступ до фаху'), el('span', '', 'ауд. 218'));
+  card.append(sky(w), when, el('p', 'big', '38 хв'), el('p', 'cap', 'до кінця 3-ї пари, о 13:40'), bar, focus);
+  if (hint) card.append(el('p', 'hint', hint));
+  document.getElementById('grid').append(card);
+}
+</script>
+</body>
+</html>

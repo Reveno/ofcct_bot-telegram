@@ -8,3 +8,11 @@ __pycache__/
 .venv/
 venv/
 college.db
+
+# реальні дані розкладу з приватних файлів
+miniapp/data/
+miniapp/data/inbox/
+
+# локальний кеш wrangler
+miniapp/.wrangler/
+node_modules/
