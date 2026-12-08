@@ -65,7 +65,8 @@ export async function enablePin(env, weekFn, userId, group, now, { fetchImpl = f
   const today = (await weekFn(group, now.date)).find((x) => x.date === now.date);
   const text = pinText(group, now, today, await nextStudyDay(weekFn, group, now.date));
   const sent = await tg(env, 'sendMessage', { chat_id: userId, text, disable_notification: true }, fetchImpl);
-  if (sent.status !== 200 || !sent.data.result) throw new Error('Не вдалося написати вам у бот. Відкрийте чат з ботом і натисніть «Старт».');
+  if (sent.status === 403 || sent.status === 400) throw new Error('Не вдалося написати вам у бот. Відкрийте чат з ботом і натисніть «Старт».');
+  if (sent.status !== 200 || !sent.data.result) throw new Error('Telegram зараз не відповідає. Спробуйте ще раз за хвилину.');
   const id = sent.data.result.message_id;
   await tg(env, 'pinChatMessage', { chat_id: userId, message_id: id, disable_notification: true }, fetchImpl);
   await env.DB.prepare('INSERT OR REPLACE INTO pins (user_id, message_id, text) VALUES (?, ?, ?)').bind(userId, id, text).run();

@@ -205,6 +205,7 @@ async function route(request, env, ctx) {
       if (body.on) {
         const me = await first(env, 'SELECT preferred_group FROM users WHERE user_id = ?', user.id);
         if (!me?.preferred_group) throw new HttpError(400, 'Спочатку оберіть групу.');
+        if (user.dev) throw new HttpError(400, 'У локальному перегляді бот нікому не пише: це тестовий користувач, а не ваш акаунт.');
         try {
           await enablePin(env, (g, d) => week(env, g, d), user.id, me.preferred_group, nowOf(env), { fetchImpl: env.FETCH || fetch });
         } catch (e) {
