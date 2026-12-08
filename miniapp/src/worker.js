@@ -51,8 +51,14 @@ function isoDate(v) {
 
 const nowOf = (env) => localNow(env.DEV_NOW ? new Date(env.DEV_NOW) : new Date());
 
-const groupsList = async (env) =>
-  (await all(env, 'SELECT DISTINCT group_name AS g FROM schedule ORDER BY g')).map((r) => r.g);
+// Список груп змінюється лише з новим розкладом, тож тримаємо його в пам'яті 5 хвилин (економія лімітів D1).
+let groupsCache = { at: 0, list: null, db: null };
+const groupsList = async (env) => {
+  if (groupsCache.list && groupsCache.db === env.DB && Date.now() - groupsCache.at < 5 * 60 * 1000) return groupsCache.list;
+  const list = (await all(env, 'SELECT DISTINCT group_name AS g FROM schedule ORDER BY g')).map((r) => r.g);
+  groupsCache = { at: Date.now(), list, db: env.DB };
+  return list;
+};
 
 // Курс за роком вступу в назві групи («25 ОКС 1» у грудні 2026 = 2 курс).
 function courseOf(group, today) {
@@ -65,15 +71,13 @@ function courseOf(group, today) {
 }
 
 async function loadGroup(env, group) {
-  if (!(await first(env, 'SELECT 1 FROM schedule WHERE group_name = ? LIMIT 1', group))) {
-    throw new HttpError(404, 'Групу не знайдено.');
-  }
   const [base, changes, holidayRows, semester] = await Promise.all([
     all(env, 'SELECT * FROM schedule WHERE group_name = ?', group),
     all(env, 'SELECT * FROM changes WHERE group_name = ?', group),
     all(env, 'SELECT date, title FROM holidays'),
     first(env, 'SELECT start_date, end_date, counter_ok FROM semester WHERE id = 1'),
   ]);
+  if (!base.length) throw new HttpError(404, 'Групу не знайдено.');
   return { base, changes, holidays: new Map(holidayRows.map((h) => [h.date, h.title])), semester };
 }
 

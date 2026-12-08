@@ -123,3 +123,10 @@ CREATE TABLE IF NOT EXISTS pins (
 );
 
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+-- Індекси: без них кожен запит розкладу читав усю таблицю, і щохвилинне оновлення закріплених
+-- повідомлень вичерпувало безкоштовний ліміт D1 (5 млн прочитаних рядків на добу).
+CREATE INDEX IF NOT EXISTS schedule_group ON schedule (group_name, valid_from);
+CREATE INDEX IF NOT EXISTS changes_group ON changes (group_name, date);
+CREATE INDEX IF NOT EXISTS changes_date ON changes (date);
+CREATE INDEX IF NOT EXISTS bells_date ON bell_overrides (date);
