@@ -19,6 +19,7 @@ export function applyFestive(date, tg, dark) {
     document.head.append(font);
   }
   pageSnow(dark);
+  decorateHeader();
   return true;
 }
 
@@ -105,7 +106,16 @@ function pageSnow(dark) {
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const count = Math.round(Math.min(60, (w * h) / 9000));
-    flakes = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 1.8, v: 0.01 + Math.random() * 0.025, ph: Math.random() * 6.3, a: (dark ? 0.25 : 0.3) + Math.random() * 0.35 }));
+    flakes = Array.from({ length: count }, (_, i) => {
+      const crystal = i % 4 === 0; // кожна четверта — справжня сніжинка-кристал, решта — дрібний сніг
+      return {
+        x: Math.random() * w, y: Math.random() * h, ph: Math.random() * 6.3,
+        crystal, r: crystal ? 5 + Math.random() * 6 : 0.8 + Math.random() * 1.8,
+        v: crystal ? 0.008 + Math.random() * 0.012 : 0.01 + Math.random() * 0.025,
+        rot: Math.random() * 6.3, spin: (Math.random() - 0.5) * 0.0008,
+        a: crystal ? (dark ? 0.35 : 0.45) + Math.random() * 0.25 : (dark ? 0.25 : 0.3) + Math.random() * 0.35,
+      };
+    });
   };
   resize();
   addEventListener('resize', resize);
@@ -117,13 +127,107 @@ function pageSnow(dark) {
     for (const f of flakes) {
       f.y += f.v * dt;
       f.ph += 0.001 * dt;
-      if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-      ctx.fillStyle = `rgba(${color}, ${f.a})`;
-      ctx.beginPath();
-      ctx.arc(f.x + Math.sin(f.ph) * 10, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+      if (f.y > h + 14) { f.y = -14; f.x = Math.random() * w; }
+      const x = f.x + Math.sin(f.ph) * 10;
+      if (f.crystal) {
+        f.rot += f.spin * dt;
+        crystal(ctx, x, f.y, f.r, f.rot, `rgba(${color}, ${f.a})`);
+      } else {
+        ctx.fillStyle = `rgba(${color}, ${f.a})`;
+        ctx.beginPath();
+        ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     if (!still) requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+}
+
+// Шестипроменева сніжинка: промінь і дві пари гілочок.
+function crystal(ctx, x, y, r, rot, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = r > 8 ? 1.3 : 1;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -r);
+    for (const [at, len] of [[0.45, 0.32], [0.72, 0.22]]) {
+      ctx.moveTo(0, -r * at);
+      ctx.lineTo(-r * len, -r * (at + len * 0.8));
+      ctx.moveTo(0, -r * at);
+      ctx.lineTo(r * len, -r * (at + len * 0.8));
+    }
+    ctx.rotate(Math.PI / 3);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
+};
+
+// Хвойний вінок навколо герба з ягідками, золотим бантом і трохи снігу; ялинкові кульки в шапці.
+function decorateHeader() {
+  const crest = document.querySelector('.crest');
+  if (crest && !crest.parentElement.classList.contains('crest-wrap')) {
+    const wrap = document.createElement('span');
+    wrap.className = 'crest-wrap';
+    crest.replaceWith(wrap);
+    wrap.append(crest, wreath());
+  }
+  const top = document.querySelector('header.top');
+  if (top && !top.querySelector('.baubles')) {
+    const box = document.createElement('div');
+    box.className = 'baubles';
+    box.setAttribute('aria-hidden', 'true');
+    for (const [cls, len, size] of [['pine', 30, 20], ['gold', 50, 24], ['berry', 18, 17]]) {
+      const b = document.createElement('span');
+      b.className = `bauble ${cls}`;
+      b.style.setProperty('--len', `${len}px`);
+      b.style.setProperty('--size', `${size}px`);
+      b.append(document.createElement('i'));
+      box.append(b);
+    }
+    top.append(box);
+  }
+}
+
+function wreath() {
+  const svg = svgEl('svg', { viewBox: '0 0 64 64', class: 'wreath', 'aria-hidden': 'true' });
+  const greens = ['#2f6b4f', '#1f5c45', '#4c8a68', '#3a7a5a'];
+  for (let i = 0; i < 44; i++) {
+    const a = (i / 44) * 360;
+    const tilt = i % 2 ? 38 : -38;
+    const leaf = svgEl('ellipse', { cx: 32, cy: 6.5 + (i % 3) * 0.8, rx: 1.5, ry: 4.4, fill: greens[i % greens.length],
+      transform: `rotate(${a} 32 32) rotate(${tilt} 32 ${6.5 + (i % 3) * 0.8})` });
+    svg.append(leaf);
+  }
+  // трохи снігу зверху
+  for (const [a, r] of [[-30, 1.6], [-12, 2.1], [8, 1.7], [25, 1.4]]) {
+    svg.append(svgEl('circle', { cx: 32, cy: 4.6, r, fill: '#ffffff', opacity: 0.92, transform: `rotate(${a} 32 32)` }));
+  }
+  // ягідки
+  for (const [a, dx] of [[218, 0], [226, 1.5], [233, -0.5], [128, 0], [136, 1]]) {
+    svg.append(svgEl('circle', { cx: 32 + dx, cy: 6, r: 2.1, fill: '#b8382f', transform: `rotate(${a} 32 32)` }));
+    svg.append(svgEl('circle', { cx: 31.3 + dx, cy: 5.3, r: 0.6, fill: '#ffd7d2', transform: `rotate(${a} 32 32)` }));
+  }
+  // бант унизу
+  const bow = svgEl('g', { transform: 'translate(32 58)' });
+  bow.append(
+    svgEl('path', { d: 'M0 0C-3-4-9-5-9-1S-3 2 0 0z', fill: '#c9973a' }),
+    svgEl('path', { d: 'M0 0C3-4 9-5 9-1S3 2 0 0z', fill: '#c9973a' }),
+    svgEl('path', { d: 'M-1 0l-4 6M1 0l4 6', stroke: '#b5842c', 'stroke-width': 1.6, 'stroke-linecap': 'round' }),
+    svgEl('circle', { r: 1.8, fill: '#e2b75c' }),
+  );
+  svg.append(bow);
+  return svg;
 }
