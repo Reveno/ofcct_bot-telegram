@@ -306,4 +306,8 @@ canvas.page-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-ind
 .festive { position: relative; margin-top: 16px; }
 .festive::before { content: ""; position: absolute; left: 14px; right: 14px; top: -7px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12C4 4 10 3 16 7s10-6 18-5 9 7 16 6 9-8 18-7 10 6 17 6 8-6 16-5 9 6 13 10z' fill='%23ffffff'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 1px 1px rgba(30, 50, 40, .12)); }
 [data-season="newyear"][data-theme="dark"] .festive::before { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .4)) brightness(.92); }
+/* Сніг, що лежить на нижній панелі вкладок: нерівний замет уздовж верхнього краю */
+[data-season="newyear"] nav::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 14px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12V8c5-3 9-5 15-3s8 3 13 1 9-6 16-5 8 5 14 5 10-4 17-6 9 3 15 5 8 1 13-2 10-3 16 0 7 5 13 4 7-4 13-5 10 2 15 6v4z' fill='%23ffffff'/%3E%3C/svg%3E") 0 0 / 160px 100% repeat-x; filter: drop-shadow(0 -1px 1.5px rgba(40, 70, 60, .28)); }
+[data-season="newyear"][data-theme="dark"] nav::before { filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, .35)) brightness(.9); }
+[data-season="newyear"] nav { border-top-color: transparent; }
 @media (prefers-reduced-motion: reduce) { .bauble { animation: none; } }
