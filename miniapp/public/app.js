@@ -1,4 +1,5 @@
 import { sky, weatherIcon } from './sky.js';
+import { applyFestive, festiveBanner, garland } from './festive.js';
 const tg = window.Telegram?.WebApp;
 const ADMIN = document.body.dataset.app === 'admin';
 tg?.ready();
@@ -21,6 +22,7 @@ const IMAGE_HOST = /^https:\/\/cdn\d*\.(telesco\.pe|cdn-telegram\.org)\//;
 
 const state = { me: null, tab: ADMIN ? 'changes' : 'today', date: null, day: null, group: null, newsFilter: 'all' };
 let renderId = 0;
+let festive = false; // новорічне оформлення (1 грудня – 14 січня)
 const view = document.getElementById('view');
 
 // Усі дані вставляються як текст, а не як HTML.
@@ -223,6 +225,7 @@ async function todayView() {
   const out = [
     el('section', { class: ['now', current && 'running', weather && `wx-${weather.kind}`, weather && !weather.day && 'night'].filter(Boolean).join(' ') },
       weather && sky(weather),
+      festive && garland(),
       el('p', { class: 'when' }, longDate(now.date), today?.bells?.short && el('span', { class: 'tag' }, 'скорочені пари'),
         weather && el('span', { class: 'wx', title: `Одеса: ${weather.label}, відчувається як ${signed(weather.feels)}°, вітер ${weather.wind} м/с` },
           weatherIcon(weather), el('b', {}, `${signed(weather.temp)}°`), el('span', {}, weather.label))),
@@ -231,6 +234,7 @@ async function todayView() {
       current && el('div', { class: 'bar', style: `--p:${progress.toFixed(3)}` }, el('i')),
       focus && el('div', { class: 'focus' }, el('b', {}, focus.subject), focus.room && el('span', {}, `ауд. ${focus.room}`)),
       hint && el('p', { class: 'hint' }, hint)),
+    festive && festiveBanner(now.date),
     today?.bells && !today.bells.short && bellsNote(today.bells),
     summary && el('p', { class: 'summary' }, summary),
     ...(lessons.length ? [lessonList(lessons, (l) => ({
@@ -630,6 +634,7 @@ const saveMe = () => api('/me', { preferred_group: state.group || '', news_on: s
 const load = guard(async () => {
   state.me = await api('/me');
   setClock(state.me.now);
+  if (!ADMIN) festive = applyFestive(state.me.now.date, tg, dark);
   const known = new Set(state.me.groups.map((g) => g.name));
   const saved = localStorage.getItem('group');
   state.group = state.me.preferred_group || (known.has(saved) ? saved : null);

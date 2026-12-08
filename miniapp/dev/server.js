@@ -15,6 +15,7 @@ const files = {
   '/style.css': ['style.css', 'text/css'],
   '/logo.jpg': ['logo.jpg', 'image/jpeg'],
   '/sky.js': ['sky.js', 'text/javascript'],
+  '/festive.js': ['festive.js', 'text/javascript'],
   '/demo': ['./weather-demo.html', 'text/html', 'dev'], // усі варіанти погоди на картці
   '/admin/': ['admin/index.html', 'text/html'],
 };

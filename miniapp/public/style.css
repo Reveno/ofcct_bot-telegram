@@ -90,7 +90,7 @@ p { margin: 6px 0; }
 .now .focus span { flex: none; font-size: 14px; color: var(--hero-ink); background: rgba(255, 255, 255, .12); padding: 2px 9px; border-radius: 8px; }
 
 /* Погода на картці «зараз»: спокійний фон і легка анімація під поточну погоду в Одесі. */
-.now > :not(.sky) { position: relative; z-index: 1; }
+.now > :not(.sky, .garland) { position: relative; z-index: 1; }
 .now > .sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .now > .sky { width: 100%; height: 100%; }
 .now .when .wx { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; color: var(--hero-ink); font-size: 14px; }
@@ -221,3 +221,65 @@ nav button[aria-current="page"] { color: var(--accent); font-weight: 600; }
 .bells-note { margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: var(--gold-soft); color: var(--ink); font-size: 15px; }
 .warn { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); font-size: 15px; }
 .lesson .time b.chg { color: var(--gold); }
+
+/* ── Новорічна тема (1 грудня – 14 січня): хвоя, золото, журавлина. Вмикається з festive.js ── */
+:root[data-season="newyear"] {
+  --bg: #f3efe6;
+  --surface: #fffdf8;
+  --field: #ebe6da;
+  --accent: #1f5c45;
+  --accent-soft: #e1ece5;
+  --hero: #1d4a3a;
+  --gold: #c9973a;
+  --gold-soft: #f6ebd3;
+  --berry: #a8352f;
+}
+:root[data-season="newyear"][data-theme="dark"] {
+  --bg: #0e1612;
+  --surface: #16201b;
+  --field: #1f2b25;
+  --accent: #8cc7a6;
+  --accent-ink: #0d1f17;
+  --accent-soft: rgba(140, 199, 166, .13);
+  --hero: #173a2d;
+  --gold: #d9ad5f;
+  --gold-soft: rgba(217, 173, 95, .14);
+  --berry: #e07b72;
+}
+[data-season="newyear"] header, [data-season="newyear"] main { position: relative; z-index: 1; }
+canvas.page-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+[data-season="newyear"] nav button[aria-current="page"] { color: var(--berry); }
+
+/* Картка «зараз» у хвойних тонах; погода лише трохи змінює відтінок. */
+[data-season="newyear"] .now { background: linear-gradient(160deg, #22553f, #163a2c); padding-top: 26px; }
+[data-season="newyear"] .now:is(.wx-rain, .wx-storm) { background: linear-gradient(165deg, #1f4436, #12291f); }
+[data-season="newyear"] .now:is(.wx-cloudy, .wx-fog) { background: linear-gradient(160deg, #2c5545, #1c3a2f); }
+[data-season="newyear"] .now.wx-snow { background: linear-gradient(165deg, #2a6049, #1a4434); }
+[data-season="newyear"] .now.night { background: linear-gradient(165deg, #173b2d, #0c2119); }
+
+.garland { position: absolute; left: 0; right: 0; top: 0; height: 22px; z-index: 2 !important; pointer-events: none; }
+.garland svg { position: absolute; inset: 0 0 auto; width: 100%; height: 14px; }
+.garland path { fill: none; stroke: rgba(20, 30, 25, .55); stroke-width: 1.3; }
+.garland i { position: absolute; top: 9px; width: 7px; height: 10px; margin-left: -3.5px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: var(--c); box-shadow: 0 0 6px 1px var(--c); animation: bulb 2.4s ease-in-out infinite; }
+.garland i::before { content: ""; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 3.5px; border-radius: 1px; background: #4a524c; }
+.garland i.gold { --c: #f0c46a; }
+.garland i.berry { --c: #e2675d; }
+.garland i.ice { --c: #e9f2ff; }
+.garland i.pine { --c: #8fd6a9; }
+@keyframes bulb { 0%, 100% { opacity: 1; } 50% { opacity: .45; box-shadow: 0 0 2px 0 var(--c); } }
+
+/* Святкова смужка з відліком до свят */
+.festive { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+.festive svg { width: 34px; height: 34px; flex: none; }
+.festive .tree { fill: var(--accent); }
+.festive .trunk { fill: #8a6a45; }
+.festive .star { fill: var(--gold); }
+.festive circle { animation: bulb 2.4s ease-in-out infinite; }
+.festive .b1 { fill: var(--berry); }
+.festive .b2 { fill: var(--gold); animation-delay: .8s; }
+.festive .b3 { fill: #e9f2ff; animation-delay: 1.6s; }
+.festive div { display: flex; flex-direction: column; }
+.festive b { font-family: "Ruslan Display", var(--font); font-weight: 400; font-size: 19px; line-height: 1.15; color: var(--accent); letter-spacing: .01em; }
+.festive span { font-size: 13.5px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { .garland i, .festive circle { animation: none; } }
