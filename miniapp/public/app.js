@@ -12,7 +12,7 @@ tg?.setBackgroundColor?.(dark ? '#12171e' : '#f4f2ed');
 tg?.setBottomBarColor?.(dark ? '#1a212b' : '#ffffff');
 
 const DAYS_SHORT = ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
-const BELLS = [['1', '08:55', '10:20'], ['2', '10:30', '11:50'], ['3', '12:20', '13:40'], ['4', '13:50', '15:10'], ['5', '15:20', '16:30']];
+const BELLS = [['0', '08:00', '08:50'], ['1', '08:55', '10:20'], ['2', '10:30', '11:50'], ['3', '12:20', '13:40'], ['4', '13:50', '15:10'], ['5', '15:20', '16:30']];
 const STATUS = { sent: 'Надіслано', read: 'Прочитано', answered: 'Є відповідь' };
 const PAGE_TITLES = { requisites: 'Реквізити для оплати', bells_regular: 'Дзвінки (звичайні дні)', bells_short: 'Дзвінки (скорочені дні)', edu_process: 'Навчальний процес' };
 const MARK = { cancel: 'Скасовано', replace: 'Заміна', add: 'Додаткова пара' };
@@ -369,7 +369,7 @@ async function moreView() {
       el('label', { class: 'check' }, pin, el('span', {}, 'Закріпити в чаті з ботом наступну пару', el('div', { class: 'muted small' }, 'Повідомлення оновлюється саме: що йде зараз, що далі й де.'))),
       el('p', { class: 'muted small' }, 'Про заміни у вашій групі та скорочені пари бот напише одразу.')),
     ...section('Розклад дзвінків',
-      el('table', {}, BELLS.map(([n, from, to]) => el('tr', {}, el('td', {}, `${n}-а пара`), el('td', {}, `${from} – ${to}`)))),
+      el('table', {}, BELLS.map(([n, from, to]) => el('tr', {}, el('td', {}, n === '0' ? 'Нульова пара' : `${n}-а пара`), el('td', {}, `${from} – ${to}`)))),
       ...(state.me.upcoming_bells || []).map((b) => el('details', { class: 'faq' },
         el('summary', {}, `${longDate(b.date)}: ${b.short ? 'скорочені пари' : 'змінені дзвінки'}`),
         el('table', {}, Object.entries(b.times).map(([n, [a, z]]) => el('tr', {}, el('td', {}, `${n}-а пара`), el('td', {}, `${a} – ${z}`))))))),
