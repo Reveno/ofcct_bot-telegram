@@ -37,15 +37,22 @@ export function shelterBlock(shelters, { el, openLink }) {
   requestAnimationFrame(() => loadLeaflet().then((L) => {
     if (!box.isConnected) return;
     box.textContent = '';
-    const map = L.map(box, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, zoomSnap: 0.25 });
+    const map = L.map(box, { zoomControl: false, attributionControl: true, scrollWheelZoom: false });
+    // Цілі рівні масштабу: дробовий масштаб розтягує тайли й вони «пікселять».
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
-    const lines = shelters.map((s) => L.polyline(s.route.length ? s.route : [COLLEGE, [s.lat, s.lng]], { className: s.main ? 'route main' : 'route', weight: s.main ? 5 : 4 }).addTo(map));
+    const path = (s) => (s.route.length ? s.route : [COLLEGE, [s.lat, s.lng]]);
+    const opts = { lineJoin: 'round', lineCap: 'round', smoothFactor: 1.5 };
+    // біла «обводка» під лінією, щоб маршрут читався на будь-якому фоні
+    const casings = shelters.map((s) => L.polyline(path(s), { ...opts, className: 'route-casing', weight: s.main ? 9 : 7 }).addTo(map));
+    const lines = shelters.map((s) => L.polyline(path(s), { ...opts, className: s.main ? 'route main' : 'route', weight: s.main ? 5 : 4 }).addTo(map));
     shelters.forEach((s, i) => L.marker([s.lat, s.lng], { icon: L.divIcon({ className: `pin${s.main ? ' main' : ''}`, html: String(i + 1), iconSize: [26, 26] }) }).addTo(map).bindTooltip(s.name));
     L.marker(COLLEGE, { icon: L.divIcon({ className: 'pin college', html: '🏫', iconSize: [30, 30] }) }).addTo(map).bindTooltip('Коледж');
     const all = L.latLngBounds([COLLEGE, ...shelters.flatMap((s) => [[s.lat, s.lng], ...s.route])]);
     map.fitBounds(all, { padding: [10, 10] });
     focus = (i) => {
-      lines.forEach((l, j) => l.setStyle({ opacity: j === i ? 1 : 0.35 }));
+      lines.forEach((l, j) => l.setStyle({ opacity: j === i ? 1 : 0.3 }));
+      casings.forEach((l, j) => l.setStyle({ opacity: j === i ? 1 : 0.3 }));
+      casings[i].bringToFront();
       lines[i].bringToFront();
       map.fitBounds(lines[i].getBounds().extend(COLLEGE), { padding: [36, 36] });
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });

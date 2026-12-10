@@ -315,7 +315,8 @@ canvas.page-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-ind
 /* Укриття: міні-карта і список */
 .map { height: 270px; border-radius: 12px; overflow: hidden; margin: 8px 0 10px; background: var(--line); display: grid; place-items: center; position: relative; z-index: 0; }
 .map .leaflet-control-attribution { font-size: 9px; }
-.map .route { stroke: #7a8a84; stroke-dasharray: 6 6; fill: none; }
+.map .route-casing { stroke: #fff; fill: none; }
+.map .route { stroke: #7a8a84; stroke-dasharray: 1 8; fill: none; }
 .map .route.main { stroke: var(--accent); stroke-dasharray: none; }
 .map .pin { display: grid !important; place-items: center; border-radius: 50%; background: #7a8a84; color: #fff; font: 700 13px/1 system-ui, sans-serif; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 .map .pin.main { background: var(--accent); }
