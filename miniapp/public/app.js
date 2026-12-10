@@ -1,3 +1,4 @@
+import { shelterBlock } from './shelters.js';
 import { sky, weatherIcon } from './sky.js';
 import { applyFestive, festiveBanner, garland } from './festive.js';
 const tg = window.Telegram?.WebApp;
@@ -361,6 +362,9 @@ async function moreView() {
       el('button', { type: 'button', class: 'tile', onclick: () => openSite(l.url) },
         el('i', { 'aria-hidden': 'true' }, l.title.trim()[0]?.toUpperCase() || '•'),
         el('b', {}, l.title), el('span', {}, new URL(l.url).hostname.replace(/^www\./, '')))))] : []),
+    ...(info.shelters?.length ? section('Укриття',
+      el('p', { class: 'muted small' }, 'Під час тривоги йдіть до найближчого укриття. Лінія — пішохідний маршрут від коледжу; натисніть на укриття, щоб побачити його шлях.'),
+      shelterBlock(info.shelters, { el, openLink: (u) => (tg?.openLink ? tg.openLink(u) : window.open(u, '_blank')) })) : []),
     ...(info.faq.length ? section('Часті питання',
       info.faq.map((f) => el('details', { class: 'faq' }, el('summary', {}, f.question), el('p', {}, f.answer)))) : []),
     ...section('Сповіщення',

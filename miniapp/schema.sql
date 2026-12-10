@@ -130,3 +130,17 @@ CREATE INDEX IF NOT EXISTS schedule_group ON schedule (group_name, valid_from);
 CREATE INDEX IF NOT EXISTS changes_group ON changes (group_name, date);
 CREATE INDEX IF NOT EXISTS changes_date ON changes (date);
 CREATE INDEX IF NOT EXISTS bells_date ON bell_overrides (date);
+
+-- Укриття, з якими в коледжу є договір. route — пішохідна лінія від коледжу [[lat,lng],...], побудована заздалегідь.
+CREATE TABLE IF NOT EXISTS shelters (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  address TEXT NOT NULL DEFAULT '',
+  lat REAL NOT NULL,
+  lng REAL NOT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  route TEXT NOT NULL DEFAULT '[]',
+  distance INTEGER NOT NULL DEFAULT 0,
+  main INTEGER NOT NULL DEFAULT 0,
+  sort INTEGER NOT NULL DEFAULT 0
+);

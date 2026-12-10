@@ -246,6 +246,8 @@ async function route(request, env, ctx) {
         courses: await all(env, 'SELECT title, description FROM courses ORDER BY sort, id'),
         admission: await all(env, 'SELECT question, answer, date_text FROM admission_faq ORDER BY sort, id'),
         pages: await all(env, "SELECT page_key, text FROM pages WHERE text <> '' ORDER BY page_key"),
+        shelters: (await all(env, 'SELECT name, address, lat, lng, notes, route, distance, main FROM shelters ORDER BY main DESC, sort, id'))
+          .map((s) => ({ ...s, route: JSON.parse(s.route || '[]') })),
       });
     case 'GET /feedback':
       return json({ items: await all(env, 'SELECT id, text, status, answer, created_at FROM feedback WHERE user_id = ? ORDER BY id DESC LIMIT 20', user.id) });
